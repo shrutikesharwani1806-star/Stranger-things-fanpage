@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranger things fan site</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google fallback font -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cinzel', serif;
+            cursor: none;
+        }
+
+        /* GLASS CURSOR (NO BLUR) */
+        .glass-cursor {
+            width: 8vw;
+            height: 8vw;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        /* MONSTER MASK - HARD EDGE */
+        .monster-mask {
+            --x: 50vw;
+            --y: 50vh;
+            --r: 0vw;
+
+            mask-image: radial-gradient(circle var(--r) at var(--x) var(--y),
+                    black 100%,
+                    transparent 100%);
+
+            -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y),
+                    black 100%,
+                    transparent 100%);
+        }
+
+        /* SEASON 5 ANIMATIONS */
+        .season-title,
+        .season-text,
+        .season-bg {
+            opacity: 0;
+            transform: translateY(6vh);
+            transition: all 1.2s ease;
+        }
+
+        /* Background slow motion */
+        .season-bg {
+            transform: scale(1.2);
+            transition: transform 6s ease, opacity 2s ease;
+        }
+
+        /* ACTIVE STATE */
+        .season-active .season-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .season-active .season-text {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.4s;
+        }
+
+        .season-active .season-bg {
+            opacity: 0.8;
+            transform: scale(1);
+        }
+
+        /* RED STRANGER THINGS CURSOR */
+        .red-cursor {
+            width: 2.2vw;
+            height: 2.2vw;
+            max-width: 30px;
+            max-height: 30px;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 300;
+            transform: translate(-50%, -50%) scale(0);
+            background: radial-gradient(circle, #ff2a2a 40%, #7a0000 100%);
+            box-shadow:
+                0 0 1.2vw rgba(255, 0, 0, 0.9),
+                0 0 3vw rgba(255, 0, 0, 0.6);
+            transition: transform 0.35s ease;
+        }
+
+        /* ACTIVE STATE */
+        .red-active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* PULSE EFFECT */
+        @keyframes redPulse {
+            0% {
+                box-shadow:
+                    0 0 1vw rgba(255, 0, 0, 0.6),
+                    0 0 3vw rgba(255, 0, 0, 0.4);
+            }
+
+            100% {
+                box-shadow:
+                    0 0 1.5vw rgba(255, 0, 0, 1),
+                    0 0 4vw rgba(255, 0, 0, 0.8);
+            }
+        }
+
+        .red-active {
+            animation: redPulse 1.2s infinite alternate;
+        }
+
+        /* CHARACTER IMAGE */
+        .char-image {
+            transform: translateX(-5vw) scale(0.9);
+            transition: all 0.8s ease;
+        }
+
+        .char-image.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        /* CHARACTER TEXT */
+        .char-text {
+            transform: translateY(4vh);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .char-text.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CHARACTER BUTTONS */
+        .char-btn {
+            font-size: 1.4vw;
+            letter-spacing: 0.3vw;
+            color: #7a0000;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .char-btn:hover {
+            color: #ff2a2a;
+            transform: translateX(-1vw);
+        }
+
+        .char-btn::after {
+            content: "";
+            position: absolute;
+            right: -1vw;
+            top: 50%;
+            width: 0;
+            height: 0.2vh;
+            background: red;
+            transition: width 0.3s ease;
+        }
+
+        .char-btn:hover::after {
+            width: 3vw;
+        }
+
+        footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2vh;
+            background: linear-gradient(90deg, transparent, red, transparent);
+            animation: drip 4s infinite alternate;
+        }
+
+        @keyframes drip {
+            from {
+                opacity: 0.2;
+            }
+
+            to {
+                opacity: 0.8;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="bg-black overflow-x-hidden">
+
+    <!-- GLASS CURSOR -->
+    <div id="cursor" class="glass-cursor"></div>
+    <!-- RED THEME CURSOR -->
+    <div id="cursor" class="glass-cursor"></div>
+    <div id="redCursor" class="red-cursor"></div>
+
+
+
+
+    <!-- NAVBAR -->
+    <nav class="absolute top-0 left-0 w-full h-[10vh] flex items-center justify-between px-[5vw] text-red-600 z-50">
+        <h1 class="text-[3vw] md:text-[1.5vw] tracking-[0.4vw]">STRANGER THINGS</h1>
+        <ul class="flex gap-[3vw] text-[1.5vw] md:text-[0.9vw]">
+            <li class="hover:text-white transition">Home</li>
+            <li class="hover:text-white transition">Characters</li>
+            <li class="hover:text-white transition">Upside Down</li>
+        </ul>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="relative w-[100vw] h-[100vh]">
+
+        <!-- BOY IMAGE -->
+        <img src="./images/will.webp" class="absolute w-full h-full object-cover z-10" />
+
+        <!-- MONSTER IMAGE (REVEAL) -->
+        <img src="./images/vecma2.avif" id="monster" class="absolute w-full h-full object-cover z-20 monster-mask" />
+
+        <!-- OVERLAY GRADIENT -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black z-30"></div>
+
+        <!-- BOTTOM LEFT TEXT -->
+        <div class="absolute bottom-[5vh] left-[4vw] z-40 text-white">
+            <h2 class="text-[4vw] md:text-[2vw] tracking-widest">THE UPSIDE DOWN</h2>
+            <p class="text-[1.5vw] md:text-[0.9vw] opacity-70 max-w-[30vw]">
+                A dark parallel dimension full of horrors.
+            </p>
+        </div>
+
+        <!-- BOTTOM RIGHT TEXT -->
+        <div class="absolute bottom-[5vh] right-[4vw] z-40 text-red-500 text-right">
+            <h2 class="text-[3vw] md:text-[1.8vw] tracking-widest">VECNA</h2>
+            <p class="text-[1.4vw] md:text-[0.8vw] opacity-70">
+                The ruler of darkness.
+            </p>
+        </div>
+
+    </section>
+    <!-- SEASON 5 SECTION -->
+    <section id="season5" class="relative w-[100vw] h-[100vh] flex items-center justify-center overflow-hidden">
+
+        <!-- BACKGROUND IMAGE -->
+        <img src="./images/Stranger-Things-Season-5.jpg"
+            class="absolute inset-0 w-full h-full object-cover scale-110 opacity-60 season-bg" />
+
+        <!-- DARK OVERLAY -->
+        <div class="absolute inset-0 bg-black/70 z-10"></div>
+
+        <!-- CONTENT -->
+        <div class="relative z-20 max-w-[70vw] text-center text-white season-content">
+
+            <h2 class="text-[6vw] md:text-[3vw] tracking-[0.6vw] text-red-600 mb-[4vh] season-title">
+                SEASON 5
+            </h2>
+
+            <p class="text-[3vw] md:text-[1.1vw] leading-[1.8] opacity-80 season-text">
+                The final chapter of Stranger Things dives deeper into the darkness
+                consuming Hawkins. As the barrier between worlds collapses, the group
+                faces their greatest enemy yet. Secrets resurface, sacrifices are made,
+                and the fate of reality itself hangs in the balance.
+            </p>
+
+        </div>
+    </section>
+    <!-- CHARACTERS SECTION -->
+    <section id="characters" class="relative w-[100vw] h-[100vh] bg-black overflow-hidden flex flex-col md:flex-row">
+
+        <!-- CHARACTER DISPLAY -->
+        <div class="w-full md:w-[70vw] h-[60vh] md:h-full flex items-center justify-center relative">
+
+            <!-- IMAGE -->
+            <img id="charImage" src="./images/eleven.webp"
+                class="absolute w-[60vw] sm:w-[50vw] md:w-[40vw] h-[50vh] sm:h-[60vh] md:h-[80vh] object-contain opacity-0 char-image transition-all duration-700" />
+
+            <!-- TEXT -->
+            <div
+                class="absolute bottom-[5vh] left-[5vw] w-[80vw] sm:w-[50vw] md:w-[30vw] text-white opacity-0 char-text">
+                <h2 id="charName"
+                    class="text-[8vw] sm:text-[6vw] md:text-[4vw] tracking-[1vw] sm:tracking-[0.5vw] md:tracking-[0.4vw] text-red-600 mb-[2vh]">
+                    ELEVEN
+                </h2>
+                <p id="charDesc"
+                    class="text-[3vw] sm:text-[1.5vw] md:text-[1.2vw] leading-[1.6] sm:leading-[1.8] opacity-80">
+                    A powerful girl with psychokinetic abilities who plays a crucial role
+                    in stopping the Upside Down.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- CHARACTER LIST -->
+        <div
+            class="w-full md:w-[30vw] h-[40vh] md:h-full flex flex-row md:flex-col justify-around md:justify-center items-center md:items-end pr-[4vw] gap-[2vh] md:gap-[3vh] z-50">
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="eleven">ELEVEN</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="mike">MIKE</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="dustin">DUSTIN</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="lucas">LUCAS</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="vecna">VECNA</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="max">MAX</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="hopper">HOPPER</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="joyce">JOYCE</button>
+            <button class="char-btn px-4 py-2 sm:px-3 sm:py-1 md:px-4 md:py-2 text-[3vw] sm:text-[2vw] md:text-[1vw]"
+                data-char="holly">HOLLY</button>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer
+        class="relative w-[100vw] h-[55vh] md:h-[55vh] bg-black overflow-hidden flex flex-col md:flex-row items-center justify-center">
+
+        <!-- BACKGROUND FOG -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,#5b0000_0%,#000_60%)] opacity-40"></div>
+
+        <!-- FLOATING PARTICLES -->
+        <div class="absolute inset-0 animate-pulse opacity-20"></div>
+
+        <!-- FOOTER CONTENT -->
+        <div
+            class="relative z-10 w-[90vw] md:w-[85vw] flex flex-col md:flex-row justify-between items-center gap-[4vh]">
+
+            <!-- LEFT -->
+            <div class="flex flex-col gap-[2vh] text-center md:text-left">
+                <h2
+                    class="text-[10vw] sm:text-[6vw] md:text-[2.5vw] font-extrabold tracking-[1vw] sm:tracking-[0.5vw] md:tracking-[0.4vw] text-red-600 drop-shadow-[0_0_2vw_rgba(255,0,0,0.7)]">
+                    STRANGER THINGS
+                </h2>
+                <p
+                    class="text-[5vw] sm:text-[3vw] md:text-[1vw] text-gray-300 max-w-[80vw] sm:max-w-[50vw] md:max-w-[40vw]">
+                    A fan-made cinematic experience inspired by the world of Hawkins and the Upside Down.
+                </p>
+            </div>
+
+            <!-- CENTER LINKS -->
+            <div
+                class="flex flex-row md:flex-col gap-[1.5vh] text-[4vw] sm:text-[3vw] md:text-[1vw] text-gray-400 uppercase tracking-[0.3vw] md:tracking-[0.3vw]">
+                <a href="#home" class="hover:text-red-500 transition-all duration-500">Home</a>
+                <a href="#season5" class="hover:text-red-500 transition-all duration-500">Season 5</a>
+                <a href="#characters" class="hover:text-red-500 transition-all duration-500">Characters</a>
+                <a href="#about" class="hover:text-red-500 transition-all duration-500">About</a>
+            </div>
+
+            <!-- RIGHT SOCIAL -->
+            <div class="flex gap-[3vw] text-red-500 text-[8vw] sm:text-[5vw] md:text-[2vw]">
+                <i class="fa-brands fa-instagram hover:scale-125 transition duration-500"></i>
+                <i class="fa-brands fa-x-twitter hover:scale-125 transition duration-500"></i>
+                <i class="fa-brands fa-youtube hover:scale-125 transition duration-500"></i>
+            </div>
+        </div>
+
+        <!-- BOTTOM BAR -->
+        <div
+            class="absolute bottom-0 w-full text-center py-[2vh] text-[3.5vw] sm:text-[2vw] md:text-[0.9vw] text-gray-500 tracking-[0.2vw] border-t border-red-900">
+            © 2026 STRANGER THINGS FAN PROJECT — NOT AFFILIATED WITH NETFLIX
+        </div>
+
+    </footer>
+
+
+
+
+
+    <script src="./script.js"></script>
+
+</body>
+
+</html>
